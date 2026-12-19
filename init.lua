@@ -7,16 +7,34 @@ vim.opt.expandtab= true
 
 vim.g.wakatime_debug = true
 
--- Install packer
-require("config.lazy")
-require('config.editor')
+-- vim.cmd.colorscheme "automata"
+local theme = require('colorsheme.nier-light.init')
+theme.setup {
+    theme = 'dark',
+    transparent = false,
+    italics = {
+        comments = false,
+        keywords = true,
+        functions = true,
+        strings = false,
+        variables = true,
+    },
+}
+theme.colorscheme()
+
+-- Load the plugins for vim.pack
+require('plugins.editor')
+require('plugins.utils')
+
+-- Load the config & setup for the plugins
 require('config.keymaps')
+require('config.editor')
 require('config.utils')
-require('config.whichkey')
 require('config.lspconfig')
-require('config.lspconfig')
-require('config.debug')
-require('config.autocmds')
+-- require('config.whichkey')
+-- require('config.lspconfig')
+-- require('config.debug')
+-- require('config.autocmds')
 
 -- stylua: ignore end
 
@@ -136,17 +154,3 @@ vim.opt.foldlevel = 99
 -- vim.opt.foldminlines = 4 -- only fold comment greater than 4 lines
 -- vim.opt.fillchars = "fold: "
 
--- vim.cmd.colorscheme "automata"
-local theme = require('colorsheme.nier-light.init')
-theme.setup {
-    theme = 'dark',
-    transparent = false,
-    italics = {
-        comments = false,
-        keywords = true,
-        functions = true,
-        strings = false,
-        variables = true,
-    },
-}
-theme.colorscheme()

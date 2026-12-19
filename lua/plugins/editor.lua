@@ -1,171 +1,79 @@
-return {
-	'tpope/vim-fugitive',                                               -- Git commands in nvim
-	'tpope/vim-rhubarb',                                                -- Fugitive-companion to interact with github
-	{ 'lewis6991/gitsigns.nvim', requires = { 'nvim-lua/plenary.nvim' } }, -- Add git related info in the signs columns and popups
-	-- 'numToStr/Comment.nvim',                                              -- "gc" to comment visual regions/lines
-	{
-		'nvim-treesitter/nvim-treesitter',
-		branch = "main",
-		lazy = false,
-		build = ':TSUpdate'
-	}, -- Highlight, edit, and navigate code
-	{
-		'nvim-treesitter/nvim-treesitter-textobjects',
-		branch = "main",
-	}, -- Additional textobjects for treesitter
-	{
-		'nvim-treesitter/nvim-treesitter-context',
-	}, -- Used to display current function name
-	{
-		'neovim/nvim-lspconfig'
-	},                                -- Collection of configurations for built-in LSP client
-	{ "onsails/lspkind.nvim" },
-	'williamboman/mason.nvim',        -- Manage external editor tooling i.e LSP servers
-	'williamboman/mason-lspconfig.nvim', -- Automatically install language servers to stdpath
-	{ 'hrsh7th/cmp-nvim-lsp' },
-	"hrsh7th/cmp-path",
-	'saadparwaiz1/cmp_luasnip',
-	{
-		'hrsh7th/nvim-cmp',
-		requires = { 'hrsh7th/cmp-nvim-lsp' },
-		config = function()
+-- Hooks de build : à déclarer AVANT le premier vim.pack.add()
+vim.api.nvim_create_autocmd("PackChanged", {
+  group = vim.api.nvim_create_augroup("pack_build_hooks", { clear = true }),
+  callback = function(ev)
+    local name, kind = ev.data.spec.name, ev.data.kind
+    if name ~= "LuaSnip" or (kind ~= "install" and kind ~= "update") then
+      return
+    end
+    if vim.fn.executable("make") ~= 1 then
+      vim.notify("LuaSnip: make introuvable, jsregexp non compilé", vim.log.levels.WARN)
+      return
+    end
+    local res = vim.system({ "make", "install_jsregexp" }, { cwd = ev.data.path, text = true }):wait()
+    if res.code ~= 0 then
+      vim.notify("LuaSnip: échec de la compilation de jsregexp\n" .. (res.stderr or ""), vim.log.levels.WARN)
+    end
+  end,
+})
 
-		end
-	},                                                                                                -- Autocompletion
-	{ 'L3MON4D3/LuaSnip',    requires = { 'saadparwaiz1/cmp_luasnip' }, run = "make install_jsregexp" }, -- Snippet Engine and Snippet Expansion
-	'nvim-lualine/lualine.nvim',                                                                      -- Fancier statusline
-	'lukas-reineke/indent-blankline.nvim',                                                            -- Add indentation guides even on blank lines
-	'tpope/vim-sleuth',                                                                               -- Detect tabstop and shiftwidth automatically
-	-- { "catppuccin/nvim", as = "catppuccin" },                              -- Colorsheme
-	{ 'akinsho/toggleterm.nvim', version = "*", config = true },
-	{ 'm4xshen/autoclose.nvim' },
-	'evanleck/vim-svelte',
-	{
-		"folke/trouble.nvim",
-		opts = {}, -- for default options, refer to the configuration section for custom setup.
-		cmd = "Trouble",
-		keys = {
-			{
-				"<leader>xx",
-				"<cmd>Trouble diagnostics toggle<cr>",
-				desc = "Diagnostics (Trouble)",
-			},
-			{
-				"<leader>xX",
-				"<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
-				desc = "Buffer Diagnostics (Trouble)",
-			},
-			{
-				"<leader>cs",
-				"<cmd>Trouble symbols toggle focus=false<cr>",
-				desc = "Symbols (Trouble)",
-			},
-			{
-				"<leader>cl",
-				"<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
-				desc = "LSP Definitions / references / ... (Trouble)",
-			},
-			{
-				"<leader>xL",
-				"<cmd>Trouble loclist toggle<cr>",
-				desc = "Location List (Trouble)",
-			},
-			{
-				"<leader>xQ",
-				"<cmd>Trouble qflist toggle<cr>",
-				desc = "Quickfix List (Trouble)",
-			},
-		},
-	},
-	{ "roobert/tailwindcss-colorizer-cmp.nvim", opts = {} },
-	{
-		"windwp/nvim-ts-autotag",
-		config = function()
-			require('nvim-ts-autotag').setup()
-		end
-	},
-	{ 'echasnovski/mini.cursorword',            version = false },
-	{ 'echasnovski/mini.indentscope',           version = '*' },
-	-- { -- To add copilot as to cmp
-	--     "zbirenbaum/copilot-cmp",
-	--     dependencies = "copilot.lua",
-	--     config = function()
-	--         require("copilot_cmp").setup()
-	--     end
-	-- },
-	{ 'wakatime/vim-wakatime',                  lazy = false },
-	{ 'mfussenegger/nvim-jdtls' }, -- Java configuration
-	-- {
-	-- 	"craftzdog/solarized-osaka.nvim",
-	-- 	lazy = false,
-	-- 	priority = 1000,
-	-- 	opts = {},
-	-- },
-	-- {
-	-- 	"rose-pine/neovim",
-	-- 	name="rose-pine",
-	-- },
-	{
-		"folke/todo-comments.nvim",
-		dependencies = { "nvim-lua/plenary.nvim" }
-	},
-	{ "youyoumu/pretty-ts-errors.nvim" },
-	{ "mfussenegger/nvim-ansible" },
-	{
-		"linrongbin16/gitlinker.nvim",
-		cmd = "GitLink",
-		opts = {},
-		keys = {
-			{ "<leader>gy", "<cmd>GitLink<cr>",  mode = { "n", "v" }, desc = "Yank git link" },
-			{ "<leader>gY", "<cmd>GitLink!<cr>", mode = { "n", "v" }, desc = "Open git link" },
-		},
-	},
-	{
-		"lervag/vimtex",
-		lazy = false, -- we don't want to lazy load VimTeX
-		init = function()
-			-- VimTeX configuration goes here, e.g.
-			vim.g.vimtex_view_method = "general"
-			vim.g.vimtex_view_general_viewer = "okular"
-		end
-	},
-	{
-		'dyatlovk/symfony-nvim',
-		dependencies = {
-			'nvim-lua/plenary.nvim',
-		},
-	},
-	-- OCaml configuration
-	{
-		"tarides/ocaml.nvim",
-		config = function()
-			require("ocaml").setup()
-		end
-	},
-	-- Maths
-	{
-		'MeanderingProgrammer/render-markdown.nvim',
-		-- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.nvim' }, -- if you use the mini.nvim suite
-		dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.icons' }, -- if you use standalone mini plugins
-		-- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you prefer nvim-web-devicons
-		---@module 'render-markdown'
-		---@type render.md.UserConfig
-		opts = {
-			latex = {
-				enabled = true,
-				converter = { 'utftex' }, -- use utftex exclusively, or { 'utftex', 'latex2text' } for fallback
-				highlight = 'RenderMarkdownMath',
-				position = 'center',
-			},
-		}
-	},
-	{
-		"kais-radwan/ascii-mermaid",
-		ft = "markdown",
-		opts = {},
-	},
-	{
-		'stevearc/conform.nvim',
-		opts = {},
-	},
-}
+-- VimTeX : ces variables doivent être définies avant le chargement du plugin
+vim.g.vimtex_view_method = "general"
+vim.g.vimtex_view_general_viewer = "okular"
+
+vim.pack.add({
+  { src = "https://github.com/lewis6991/gitsigns.nvim" },
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter" },
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects" },
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter-context" },
+  { src = "https://github.com/onsails/lspkind.nvim" },
+  { src = "https://github.com/mason-org/mason.nvim" },
+
+  -- Autocompletion
+  { src = "https://github.com/hrsh7th/cmp-nvim-lsp" },
+  { src = "https://github.com/hrsh7th/cmp-path" },
+  { src = "https://github.com/hrsh7th/nvim-cmp" },
+
+  -- Snippet Engine and Snippet Expansion
+  { src = "https://github.com/L3MON4D3/LuaSnip" }, -- build : voir le hook PackChanged
+  { src = "https://github.com/saadparwaiz1/cmp_luasnip" },
+
+  -- UI
+  { src = "https://github.com/nvim-lualine/lualine.nvim" }, -- Fancier statusline
+  { src = "https://github.com/lukas-reineke/indent-blankline.nvim" }, -- Add indentation guides even on blank lines
+  { src = "https://github.com/nvim-mini/mini.cursorword" },
+  { src = "https://github.com/nvim-mini/mini.indentscope", version = "stable" },
+  { src = "https://github.com/nvim-mini/mini.icons" }, -- Dependency of render-markdown
+
+  -- Colorschemes
+  { src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
+  { src = "https://github.com/rose-pine/neovim", name = "rose-pine" },
+
+  -- Editing
+  { src = "https://github.com/tpope/vim-sleuth" }, -- Detect tabstop and shiftwidth automatically
+  { src = "https://github.com/m4xshen/autoclose.nvim" },
+  { src = "https://github.com/windwp/nvim-ts-autotag" },
+  { src = "https://github.com/stevearc/conform.nvim" },
+
+  -- Diagnostics / navigation
+  { src = "https://github.com/folke/trouble.nvim" },
+  { src = "https://github.com/nvim-lua/plenary.nvim" }, -- Dependency of todo-comments
+  { src = "https://github.com/folke/todo-comments.nvim" },
+  { src = "https://github.com/youyoumu/pretty-ts-errors.nvim" },
+
+  -- Git
+  { src = "https://github.com/linrongbin16/gitlinker.nvim" },
+
+  -- Languages
+  { src = "https://github.com/evanleck/vim-svelte" },
+  { src = "https://github.com/mfussenegger/nvim-jdtls" }, -- Java configuration
+  { src = "https://github.com/lervag/vimtex" },
+  { src = "https://github.com/tarides/ocaml.nvim" }, -- OCaml configuration
+
+  -- Markdown / Maths
+  { src = "https://github.com/MeanderingProgrammer/render-markdown.nvim" },
+  { src = "https://github.com/kais-radwan/ascii-mermaid" },
+
+  -- Misc
+  { src = "https://github.com/wakatime/vim-wakatime" },
+})

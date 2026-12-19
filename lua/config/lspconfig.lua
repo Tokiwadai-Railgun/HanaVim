@@ -240,7 +240,7 @@ cmp.setup {
 
 -- === Svelte ===
 lsp.config('svelte', {
-  cmd = { 'svelteserver', '--stdio' }, -- default Mason binary
+  cmd = { 'svelteserver', '--stdio' },
   filetypes = { 'svelte' },
   root_markers = { 'svelte.config.js', 'svelte.config.cjs', 'svelte.config.ts', 'package.json', '.git' },
   settings = {
@@ -284,17 +284,30 @@ lsp.config("dockerfile-lsp", {})
 lsp.config("ocamllsp", {})
 
 --Python
-lsp.config("pyright", {})
+lsp.config("pyright", {
+  filetypes = { 'python' },
+  cmd = { 'pyright' },
+  root_markers = { {'.git'}, 'main.py' }
+})
 
 -- Zig
-lsp.config("zls", {});
-lsp.config("zlint", {});
+lsp.config["zls"] = {
+  filetypes = { 'zig' },
+  cmd = {'zls'},
+  root_markers = { { 'build.zig', 'build.zig.zon' }, '.git' }
+}
+
+-- C 
+lsp.config["clangd"] = {
+  filetypes = { 'c', 'cpp' },
+  cmd = {'clangd'},
+  root_markers = { '.git' }
+};
 
 -- === Auto-enable all configured LSPs ===
 lsp.enable({
   'lua_ls',
   'ts_ls',
-  'vue_ls', -- ADDED
   'phpactor',
   'gopls',
   -- 'intelephense',

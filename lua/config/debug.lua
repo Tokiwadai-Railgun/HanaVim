@@ -19,7 +19,7 @@ dap.adapters.codelldb = {
   }
 }
 
-dap.configurations.rust = {
+local codelldb = {
   {
     name = "Launch",
     type = "codelldb",
@@ -31,6 +31,9 @@ dap.configurations.rust = {
     stopOnEntry = false,
   },
 }
+
+dap.configurations.rust = codelldb;
+dap.configurations.zig = codelldb;
 
 -- auto launch dap ui when starting a debugger session
 dap.listeners.after.event_initialized["dapui_config"] = function()
